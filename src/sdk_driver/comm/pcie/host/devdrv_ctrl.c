@@ -3131,6 +3131,7 @@ int devdrv_dma_fill_desc_of_sq_inner(u32 index_id, struct devdrv_dma_prepare *dm
     struct devdrv_dma_prepare *dma_prepare_tmp = dma_prepare;
     struct devdrv_pci_ctrl *pci_ctrl = NULL;
     void *sq_base = NULL;
+    u64 max_nodes = 0;
     int ret;
 
     ret = devdrv_dma_fill_sqs_desc_check(index_id, dma_prepare_tmp, dma_node, node_cnt);
@@ -3158,6 +3159,16 @@ int devdrv_dma_fill_desc_of_sq_inner(u32 index_id, struct devdrv_dma_prepare *dm
     }
     dma_prepare_tmp = dma_desc_node->dma_prepare;
     sq_base = dma_prepare_tmp->sq_base;
+
+    max_nodes = dma_prepare_tmp->sq_size / sizeof(struct devdrv_dma_sq_node);
+    if (((u64)node_cnt + DEVDRV_RESERVE_NUM) > max_nodes) {
+#ifndef DRV_UT
+        ka_task_spin_unlock_bh(&pci_ctrl->dma_desc_rblock);
+        devdrv_err("node_cnt is invalid. (node_cnt=%u; max_nodes=%llu)\n", node_cnt, max_nodes);
+        return -EINVAL;
+#endif
+    }
+
     ret = devdrv_dma_fill_desc_of_sq_ext_inner(index_id, sq_base, dma_node, node_cnt, fill_status);
     ka_task_spin_unlock_bh(&pci_ctrl->dma_desc_rblock);
     if (ret != 0) {

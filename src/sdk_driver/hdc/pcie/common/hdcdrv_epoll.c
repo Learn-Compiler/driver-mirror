@@ -560,6 +560,11 @@ STATIC int hdcdrv_epoll_service_event_num(struct hdcdrv_epoll_fd *epfd, int num)
         {
             node = ka_list_entry(pos, struct hdcdrv_epoll_list_node, list);
             service = (struct hdcdrv_service *)node->instance;
+            if (event_num >= epfd->size) {
+                hdcdrv_err("event_num is invalid. (event_num=%d; epfd size=%d)\n", event_num, epfd->size);
+                return 0;
+            }
+
             if (service->conn_list_head != NULL) {
                 epfd->events[event_num].events = HDCDRV_EPOLL_CONN_IN;
                 epfd->events[event_num].data = node->events.data;
@@ -588,6 +593,10 @@ STATIC int hdcdrv_epoll_session_event_num(struct hdcdrv_epoll_fd *epfd, int num)
             data_in_flag = 0;
             session = (struct hdcdrv_session *)node->instance;
 
+            if (event_num >= epfd->size) {
+                hdcdrv_err("event_num is invalid. (event_num=%d; epfd size=%d)\n", event_num, epfd->size);
+                return 0;
+            }
             epfd->events[event_num].events = 0;
 
             if ((hdcdrv_get_session_status(session) == HDCDRV_SESSION_STATUS_IDLE) ||

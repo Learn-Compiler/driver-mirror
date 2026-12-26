@@ -981,8 +981,8 @@ STATIC void devdrv_vpc_dma_sq_desc_info_init(u32 dev_id, u32 chan_id, u32 node_c
         sq_submit->cmd_data.sq_cmd.asyn_info.trans_id = para->asyn_info->trans_id;
         sq_submit->cmd_data.sq_cmd.asyn_info.remote_msi_vector = para->asyn_info->remote_msi_vector;
         sq_submit->cmd_data.sq_cmd.asyn_info.interrupt_and_attr_flag = para->asyn_info->interrupt_and_attr_flag;
-        sq_submit->cmd_data.sq_cmd.asyn_info.priv = para->asyn_info->priv;
-        sq_submit->cmd_data.sq_cmd.asyn_info.finish_notify = para->asyn_info->finish_notify;
+        sq_submit->cmd_data.sq_cmd.asyn_info.priv = NULL;
+        sq_submit->cmd_data.sq_cmd.asyn_info.finish_notify = NULL;
         sq_submit->cmd_data.sq_cmd.asyn_info_flag = DEVDRV_VPC_DMA_ASYN_INFO_NOT_NULL;
     } else {
         sq_submit->cmd_data.sq_cmd.asyn_info_flag = DEVDRV_VPC_DMA_ASYN_INFO_IS_NULL;
